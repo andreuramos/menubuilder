@@ -1,4 +1,5 @@
 import {getConnection} from "typeorm";
+import {Dish} from "../entities/Dish";
 import {Menu} from "../entities/Menu";
 import {IMenuRepository} from "../interfaces/IMenuRepository";
 import {WeekCalculator} from "../services/WeekCalculator";
@@ -90,9 +91,12 @@ export class PgMenuRepository implements IMenuRepository
         return menu;
     }
 
-    private async linkDishes(menuId: number, dishes: object)
+    private async linkDishes(menuId: number, dishes: {[slot: string]: Dish})
     {
         for (const slot of Object.keys(dishes)) {
+            if (!dishes[slot]) {
+                continue;
+            }
             const dishMenu = {
                 menuid: menuId,
                 dishid: dishes[slot].getId(),
