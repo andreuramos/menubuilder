@@ -26,14 +26,15 @@ export class PgDishRepository implements IDishRepository
         return PgDishRepository.ormToEntity(dish);
     }
 
-    public async getRandomByCategory(category: string): Promise<Dish> {
-
-        const dish = await getConnection()
+    public async getRandomByCategory(category: string, excludeIds: number[] = []): Promise<Dish> {
+        const query = getConnection()
             .getRepository(Dishes)
             .createQueryBuilder("dish")
-            .where("dish.category = :category", {category} )
-            .orderBy("RANDOM()")
-            .getOne();
+            .where("dish.category = :category", {category});
+        if (excludeIds.length > 0) {
+            query.andWhere("dish.id NOT IN (:...excludeIds)", {excludeIds});
+        }
+        const dish = await query.orderBy("RANDOM()").getOne();
 
         if (!dish) {
             return null;
