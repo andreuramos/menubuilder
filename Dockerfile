@@ -1,23 +1,24 @@
-# Use an official Node.js runtime as a parent image
-FROM node:14-alpine
-
-# Set the working directory in the container
-WORKDIR /app
-
-# Copy package.json and package-lock.json to the container
-COPY package*.json ./
-
-# Install application dependencies
+# Build the frontend bundle
+FROM node:22-alpine AS front
+WORKDIR /front
+COPY frontend/package*.json ./
 RUN npm install
-
-# Copy the application files to the container
-COPY . .
-
-# Build the TypeScript application
+COPY frontend/ ./
 RUN npm run build
 
-# Expose the port the app runs on
+# API, serving the frontend bundle as static files
+FROM node:14-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+COPY --from=front /front/dist ./frontend/dist
+
 EXPOSE 3000
 
-# Command to run the application
 CMD ["npm", "start"]

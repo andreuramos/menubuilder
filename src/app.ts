@@ -1,5 +1,7 @@
 import bodyParser from "body-parser";
 import express from "express";
+import fs from "fs";
+import path from "path";
 import {errorHandler} from "./controllers/errorHandler";
 import {initializeDB} from "./database/db";
 import {routes} from "./routes";
@@ -12,9 +14,10 @@ async function main() {
     const app = express();
     app.use(bodyParser.json());
     app.use(bodyParser.urlencoded({extended: true}));
-    app.get("/", (req, res) => {
-        res.send("Ratamahatta"); // TODO: serve the front here
-    });
+    const frontend = path.join(__dirname, "..", "frontend", "dist");
+    if (fs.existsSync(frontend)) {
+        app.use(express.static(frontend));
+    }
     const api = routes();
     app.use("/api", api);
     app.use(api); // unprefixed paths kept for backwards compatibility
