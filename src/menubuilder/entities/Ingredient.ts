@@ -15,6 +15,16 @@ export class Ingredient
         return new Ingredient(data.name, Number(data.quantity), data.unit);
     }
 
+    public static listFromData(data: any): Ingredient[] {
+        if (data === undefined || data === null) {
+            return [];
+        }
+        if (!Array.isArray(data)) {
+            throw new ValidationError("ingredients must be a list");
+        }
+        return data.map((item) => Ingredient.fromData(item));
+    }
+
     private readonly name: string;
     private readonly quantity: number;
     private readonly unit: string;

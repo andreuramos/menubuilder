@@ -2,10 +2,12 @@ import {PgDishRepository} from "../external/PgDishRepository";
 import {PgMenuRepository} from "../external/PgMenuRepository";
 import {BuildMenu} from "../services/BuildMenu";
 import {CreateDish} from "../services/CreateDish";
+import {GetDish} from "../services/GetDish";
 import {GetDishes} from "../services/GetDishes";
 import {GetMenu} from "../services/GetMenu";
 import {MenuFactory} from "../services/MenuFactory";
 import {ReplaceDish} from "../services/ReplaceDish";
+import {SetDishIngredients} from "../services/SetDishIngredients";
 import {WeekCalculator} from "../services/WeekCalculator";
 
 type Constructor<T> = new (...args: any[]) => T;
@@ -30,6 +32,9 @@ export class Container
         container.register(GetMenu, getMenu);
         container.register(CreateDish, new CreateDish(dishRepository));
         container.register(GetDishes, new GetDishes(dishRepository));
+        const getDish = new GetDish(dishRepository);
+        container.register(GetDish, getDish);
+        container.register(SetDishIngredients, new SetDishIngredients(getDish, dishRepository));
         container.register(BuildMenu, new BuildMenu(
             new MenuFactory(dishRepository, weekCalculator),
             menuRepository,

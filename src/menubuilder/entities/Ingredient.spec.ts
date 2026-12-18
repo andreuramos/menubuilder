@@ -28,4 +28,10 @@ describe("Ingredient", () => {
         expect(ingredient.getQuantity()).toBe(1.5);
         expect(() => Ingredient.fromData("leche")).toThrow("ingredient must be an object");
     });
+
+    it("builds a list from request data", () => {
+        expect(Ingredient.listFromData(undefined)).toEqual([]);
+        expect(Ingredient.listFromData([{name: "sal", quantity: 1}])).toEqual([new Ingredient("sal", 1)]);
+        expect(() => Ingredient.listFromData("sal")).toThrow("ingredients must be a list");
+    });
 });
