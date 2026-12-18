@@ -9,6 +9,7 @@ import {GetMenu} from "../services/GetMenu";
 import {MenuFactory} from "../services/MenuFactory";
 import {ReplaceDish} from "../services/ReplaceDish";
 import {SetDishIngredients} from "../services/SetDishIngredients";
+import {UpdateDish} from "../services/UpdateDish";
 import {WeekCalculator} from "../services/WeekCalculator";
 
 type Constructor<T> = new (...args: any[]) => T;
@@ -37,6 +38,7 @@ export class Container
         const getDish = new GetDish(dishRepository);
         container.register(GetDish, getDish);
         container.register(SetDishIngredients, new SetDishIngredients(getDish, dishRepository));
+        container.register(UpdateDish, new UpdateDish(getDish, dishRepository));
         container.register(BuildMenu, new BuildMenu(
             new MenuFactory(dishRepository, weekCalculator),
             menuRepository,

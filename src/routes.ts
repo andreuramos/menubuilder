@@ -11,6 +11,7 @@ import {GetGroceryList} from "./menubuilder/services/GetGroceryList";
 import {GetMenu} from "./menubuilder/services/GetMenu";
 import {ReplaceDish} from "./menubuilder/services/ReplaceDish";
 import {SetDishIngredients} from "./menubuilder/services/SetDishIngredients";
+import {UpdateDish} from "./menubuilder/services/UpdateDish";
 
 export function routes(): express.Router {
     const router = express.Router();
@@ -26,6 +27,7 @@ export function routes(): express.Router {
         Container.get(GetDishes),
         Container.get(GetDish),
         Container.get(SetDishIngredients),
+        Container.get(UpdateDish),
     );
 
     router.get("/menu", asyncHandler((req, res) => menus.get(req, res)));
@@ -36,6 +38,7 @@ export function routes(): express.Router {
     router.get("/dish", asyncHandler((req, res) => dishes.list(req, res)));
     router.post("/dish", asyncHandler((req, res) => dishes.add(req, res)));
     router.get("/dish/:id", asyncHandler((req, res) => dishes.get(req, res)));
+    router.put("/dish/:id", asyncHandler((req, res) => dishes.update(req, res)));
     router.put("/dish/:id/ingredients", asyncHandler((req, res) => dishes.setIngredients(req, res)));
 
     return router;

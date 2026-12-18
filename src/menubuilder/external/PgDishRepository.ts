@@ -43,6 +43,18 @@ export class PgDishRepository implements IDishRepository
         });
     }
 
+    public async update(id: number, data: IDishData): Promise<void> {
+        await getConnection().transaction(async (manager) => {
+            await manager.getRepository(Dishes).update(id, {
+                name: data.name,
+                category: data.category,
+                recipe: data.recipe,
+            });
+            await manager.getRepository(DishIngredients).delete({dishid: id});
+            await this.insertIngredients(manager, id, data.ingredients);
+        });
+    }
+
     public async setIngredients(dishId: number, ingredients: Ingredient[]): Promise<void> {
         await getConnection().transaction(async (manager) => {
             await manager.getRepository(DishIngredients).delete({dishid: dishId});

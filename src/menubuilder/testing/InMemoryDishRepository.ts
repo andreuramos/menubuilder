@@ -25,6 +25,13 @@ export class InMemoryDishRepository implements IDishRepository
         return dish;
     }
 
+    public async update(id: number, data: IDishData): Promise<void> {
+        this.dishes = this.dishes.map((dish) => dish.getId() !== id
+            ? dish
+            : new Dish(id, data.name, data.category, data.ingredients, data.recipe),
+        );
+    }
+
     public async setIngredients(dishId: number, ingredients: Ingredient[]): Promise<void> {
         this.dishes = this.dishes.map((dish) => dish.getId() !== dishId
             ? dish
