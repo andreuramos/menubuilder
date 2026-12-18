@@ -11,7 +11,8 @@
     "help": "node dist/controllers/cli/help.js",
     "generate": "node dist/controllers/cli/generate_menu.js",
     "add": "node dist/controllers/cli/add_dish.js",
-    "build": "tsc"
+    "build": "tsc",
+    "lint": "tslint -p ."
   },
   "repository": {
     "type": "git",

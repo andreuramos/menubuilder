@@ -1,13 +1,36 @@
-DOCKER_IMG := menubuilderimg
-DOCKER_CONTAINER := menubilder
+COMPOSE := docker-compose
+RUN := $(COMPOSE) run --rm app
 
-DOCKER_RUN := docker run --rm -it -v $(shell pwd):/app -p 3000:3000 --name $(DOCKER_CONTAINER) $(DOCKER_IMG) 
+.PHONY: build-img up down logs watch test lint shell migrate cli
 
 build-img:
-	docker build -t $(DOCKER_IMG) . 
+	$(COMPOSE) build
+
+up:
+	$(COMPOSE) up -d
+	@echo "API listening on http://localhost:3000"
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs -f app
 
 watch:
-	$(DOCKER_RUN) npm run watch
-	
-up:
-	$(DOCKER_RUN) npm start
+	$(RUN) npm run watch
+
+test:
+	$(COMPOSE) run --rm --no-deps app npm test
+
+lint:
+	$(COMPOSE) run --rm --no-deps app npm run lint
+
+shell:
+	$(RUN) sh
+
+migrate:
+	$(RUN) npm run typeorm migration:run
+
+# usage: make cli cmd="generate"  |  make cli cmd="add carne Lentejas"
+cli:
+	$(RUN) sh -c "npm run build --silent && npm run --silent $(cmd)"
