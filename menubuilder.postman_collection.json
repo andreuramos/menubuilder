@@ -51,13 +51,66 @@
 			"response": []
 		},
 		{
+			"name": "Get Groceries",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/menu/groceries",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"menu",
+						"groceries"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "List Dishes",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/dish",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"dish"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Dish",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/dish/1",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"dish",
+						"1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "Create Dish",
 			"request": {
 				"method": "POST",
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"name\": \"Bocata Calamares\",\n    \"category\": \"carne\"\n}",
+					"raw": "{\n    \"name\": \"Tortilla de patatas\",\n    \"category\": \"especial\",\n    \"ingredients\": [\n        {\n            \"name\": \"huevo\",\n            \"quantity\": 6\n        },\n        {\n            \"name\": \"patata\",\n            \"quantity\": 500,\n            \"unit\": \"g\"\n        },\n        {\n            \"name\": \"aceite\",\n            \"quantity\": 0.2,\n            \"unit\": \"l\"\n        }\n    ]\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -72,6 +125,34 @@
 					"path": [
 						"dish"
 					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Set Dish Ingredients",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/dish/1/ingredients",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"dish",
+						"1",
+						"ingredients"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"ingredients\": [\n        {\n            \"name\": \"merluza\",\n            \"quantity\": 600,\n            \"unit\": \"g\"\n        },\n        {\n            \"name\": \"limón\",\n            \"quantity\": 1\n        }\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
 				}
 			},
 			"response": []
