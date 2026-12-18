@@ -3,7 +3,7 @@ import {IDishRepository} from "../interfaces/IDishRepository";
 
 export class CreateDish {
 
-    private dishRepository;
+    private dishRepository: IDishRepository;
 
     constructor(dishRepository: IDishRepository) {
         this.dishRepository = dishRepository;
@@ -11,11 +11,9 @@ export class CreateDish {
 
     public async execute(name: string, category: Category): Promise<void>
     {
-        const categoryName = category.getName();
-        const dishData = {
+        await this.dishRepository.add({
             name,
-            categoryName,
-        };
-        this.dishRepository.add(dishData);
+            category: category.getName(),
+        });
     }
 }
