@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {DishesView} from "./views/DishesView";
 import {GroceriesView} from "./views/GroceriesView";
 import {MenuView} from "./views/MenuView";
 
@@ -39,7 +40,7 @@ export function App() {
       <main>
         {tab === "menu" && <MenuView />}
         {tab === "groceries" && <GroceriesView />}
-        {tab === "dishes" && <p>Dishes</p>}
+        {tab === "dishes" && <DishesView />}
       </main>
     </div>
   );
