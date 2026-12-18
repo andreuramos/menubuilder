@@ -8,60 +8,59 @@ import {MenuFactory} from "../services/MenuFactory";
 import {ReplaceDish} from "../services/ReplaceDish";
 import {WeekCalculator} from "../services/WeekCalculator";
 
+type Constructor<T> = new (...args: any[]) => T;
+
+/**
+ * Minimal dependency container: wires every service once and hands out
+ * shared instances by class.
+ */
 export class Container
 {
-    public static getInstance()
+    public static build(): Container
     {
-        if (this.instance) {
-            return this.instance;
-        }
-        this.instance = this.build();
-        return this.instance;
-    }
+        const weekCalculator = new WeekCalculator();
+        const dishRepository = new PgDishRepository();
+        const menuRepository = new PgMenuRepository(dishRepository);
+        const getMenu = new GetMenu(weekCalculator, menuRepository);
 
-    public static build()
-    {
-        const container = new this();
-        // TODO: place this horrifying blasphemy into config file and reuse instances ffs
-        // PS: at least all the instanciation is done here and services
-        // are now testable
-        const services = {
-            IMenuRepository: new PgMenuRepository(),
-            IDishRepository: new PgDishRepository(),
-            CreateDish: new CreateDish(new PgDishRepository()),
-            GetMenu: new GetMenu(new WeekCalculator(), new PgMenuRepository()),
-            BuildMenu: new BuildMenu(
-                new MenuFactory(new PgDishRepository(), new WeekCalculator()),
-                new PgMenuRepository(),
-                new GetMenu(new WeekCalculator(), new PgMenuRepository()),
-            ),
-            ReplaceDish: new ReplaceDish(
-                new GetMenu(new WeekCalculator(), new PgMenuRepository()),
-                new PgDishRepository(),
-                new PgMenuRepository(),
-            ),
-            GetDishes: new GetDishes(new PgDishRepository()),
-        };
-        container.setServices(services);
-        this.instance = container;
+        const container = new Container();
+        container.register(WeekCalculator, weekCalculator);
+        container.register(PgDishRepository, dishRepository);
+        container.register(PgMenuRepository, menuRepository);
+        container.register(GetMenu, getMenu);
+        container.register(CreateDish, new CreateDish(dishRepository));
+        container.register(GetDishes, new GetDishes(dishRepository));
+        container.register(BuildMenu, new BuildMenu(
+            new MenuFactory(dishRepository, weekCalculator),
+            menuRepository,
+            getMenu,
+        ));
+        container.register(ReplaceDish, new ReplaceDish(getMenu, dishRepository, menuRepository));
         return container;
     }
 
-    public static get(requestedClass) {
-        if (this.instance == null) {
-            console.log("Not initialized motherfucker");
-            this.getInstance();
+    public static get<T>(requestedClass: Constructor<T>): T
+    {
+        if (!this.instance) {
+            this.instance = this.build();
         }
-        const key = requestedClass.name;
-        //this.instance.services[key].execute("hola", new Category("carne"));
-        return this.instance.services[key];
+        return this.instance.resolve(requestedClass);
     }
 
-    private static instance;
+    private static instance: Container;
 
-    private services = {};
+    private services = new Map<Constructor<any>, any>();
 
-    private setServices(servicesObject) {
-        this.services = servicesObject;
+    public register<T>(requestedClass: Constructor<T>, service: T): void
+    {
+        this.services.set(requestedClass, service);
+    }
+
+    public resolve<T>(requestedClass: Constructor<T>): T
+    {
+        if (!this.services.has(requestedClass)) {
+            throw new Error(requestedClass.name + " is not registered in the container");
+        }
+        return this.services.get(requestedClass);
     }
 }

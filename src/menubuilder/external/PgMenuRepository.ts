@@ -1,21 +1,14 @@
 import {getConnection} from "typeorm";
 import {Dish} from "../entities/Dish";
 import {Menu} from "../entities/Menu";
+import {IDishRepository} from "../interfaces/IDishRepository";
 import {IMenuRepository} from "../interfaces/IMenuRepository";
-import {WeekCalculator} from "../services/WeekCalculator";
 import {DishesMenus} from "./entities/DishesMenus";
 import {Menus} from "./entities/Menus";
-import {PgDishRepository} from "./PgDishRepository";
 
 export class PgMenuRepository implements IMenuRepository
 {
-    private weekCalculator;
-    private dishRepository;
-
-    public constructor() {
-        this.weekCalculator = new WeekCalculator();
-        this.dishRepository = new PgDishRepository();
-    }
+    public constructor(private dishRepository: IDishRepository) {}
 
     public async save(menu: Menu): Promise<void> {
         const timestamp = new Date();
