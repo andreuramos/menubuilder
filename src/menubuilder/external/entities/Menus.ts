@@ -7,6 +7,9 @@ export class Menus
     public id: number;
 
     @Column("integer")
+    public year: number;
+
+    @Column("integer")
     public weeknumber: number;
 
     @Column("timestamp")

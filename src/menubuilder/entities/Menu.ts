@@ -8,6 +8,7 @@ export class Menu
     private thursdayDish: Dish;
     private fridayDish: Dish;
     private weekNumber: number;
+    private year: number;
 
     public addDish(dish: Dish, weekday: string) {
         switch (weekday) {
@@ -35,5 +36,13 @@ export class Menu
 
     public getWeekNumber() {
         return this.weekNumber;
+    }
+
+    public setYear(year: number) {
+        this.year = year;
+    }
+
+    public getYear() {
+        return this.year;
     }
 }

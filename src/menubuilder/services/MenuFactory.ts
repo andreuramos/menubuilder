@@ -31,7 +31,9 @@ export class MenuFactory
                     menu.addDish(dish, weekday);
                 });
         }
-        menu.setWeekNumber(this.weekCalculator.execute());
+        const now = new Date();
+        menu.setWeekNumber(this.weekCalculator.execute(now));
+        menu.setYear(this.weekCalculator.year(now));
 
         return menu;
     }

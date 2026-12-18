@@ -16,9 +16,10 @@ export class PgMenuRepository implements IMenuRepository
         this.dishRepository = new PgDishRepository();
     }
 
-    public async save(menu: Menu) {
+    public async save(menu: Menu): Promise<void> {
         const timestamp = new Date();
         const dbMenu = {
+            year: menu.getYear(),
             weeknumber: menu.getWeekNumber(),
             createdat: timestamp,
             updatedat: timestamp,
@@ -30,12 +31,9 @@ export class PgMenuRepository implements IMenuRepository
         await this.linkDishes(insertResult.identifiers[0].id, menu.dishes());
     }
 
-    public async getByWeekNumber(weekNumber: number): Promise<Menu>
+    public async getByWeek(year: number, weekNumber: number): Promise<Menu>
     {
-        const dbMenu = await getConnection().getRepository(Menus)
-            .createQueryBuilder("menu")
-            .where("menu.weeknumber = :weekNumber", {weekNumber} )
-            .getOne();
+        const dbMenu = await this.findMenuRow(year, weekNumber);
         if (!dbMenu) {
             return null;
         }
@@ -55,13 +53,12 @@ export class PgMenuRepository implements IMenuRepository
         return menu;
     }
 
-    public async delete(menu: Menu)
+    public async delete(menu: Menu): Promise<void>
     {
-        const week = menu.getWeekNumber();
-        const dbMenu = await getConnection().getRepository(Menus)
-            .createQueryBuilder("menu")
-            .where("menu.weeknumber = :week", {week})
-            .getOne();
+        const dbMenu = await this.findMenuRow(menu.getYear(), menu.getWeekNumber());
+        if (!dbMenu) {
+            return;
+        }
         await getConnection()
             .createQueryBuilder()
             .delete()
@@ -76,10 +73,20 @@ export class PgMenuRepository implements IMenuRepository
             .execute();
     }
 
+    private findMenuRow(year: number, weekNumber: number): Promise<Menus>
+    {
+        return getConnection().getRepository(Menus)
+            .createQueryBuilder("menu")
+            .where("menu.year = :year", {year})
+            .andWhere("menu.weeknumber = :weekNumber", {weekNumber})
+            .getOne();
+    }
+
     private ormToEntity(dbMenu: Menus): Menu
     {
         const menu = new Menu();
         menu.setWeekNumber(dbMenu.weeknumber);
+        menu.setYear(dbMenu.year);
         return menu;
     }
 
