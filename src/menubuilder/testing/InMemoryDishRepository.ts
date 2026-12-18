@@ -1,6 +1,6 @@
 import {Dish} from "../entities/Dish";
 import {Ingredient} from "../entities/Ingredient";
-import {IDishRepository} from "../interfaces/IDishRepository";
+import {IDishData, IDishRepository} from "../interfaces/IDishRepository";
 
 /**
  * Test double: deterministic (returns the first matching dish instead of a random one).
@@ -19,8 +19,8 @@ export class InMemoryDishRepository implements IDishRepository
         ) || null;
     }
 
-    public async add(name: string, category: string, ingredients: Ingredient[]): Promise<Dish> {
-        const dish = new Dish(this.dishes.length + 1, name, category, ingredients);
+    public async add(data: IDishData): Promise<Dish> {
+        const dish = new Dish(this.dishes.length + 1, data.name, data.category, data.ingredients, data.recipe);
         this.dishes.push(dish);
         return dish;
     }
@@ -28,7 +28,7 @@ export class InMemoryDishRepository implements IDishRepository
     public async setIngredients(dishId: number, ingredients: Ingredient[]): Promise<void> {
         this.dishes = this.dishes.map((dish) => dish.getId() !== dishId
             ? dish
-            : new Dish(dish.getId(), dish.getName(), dish.getCategory(), ingredients),
+            : new Dish(dish.getId(), dish.getName(), dish.getCategory(), ingredients, dish.getRecipe()),
         );
     }
 

@@ -15,11 +15,12 @@ export class DishController {
     ) {}
 
     public async add(req: express.Request, res: express.Response): Promise<void> {
-        const dish = await this.createDish.execute(
-            req.body.name,
-            new Category(req.body.category),
-            Ingredient.listFromData(req.body.ingredients),
-        );
+        const dish = await this.createDish.execute({
+            name: req.body.name,
+            category: new Category(req.body.category),
+            ingredients: Ingredient.listFromData(req.body.ingredients),
+            recipe: req.body.recipe,
+        });
         res.status(201).json(dish);
     }
 

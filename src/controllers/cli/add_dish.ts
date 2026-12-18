@@ -6,9 +6,9 @@ import {runCommand} from "./runner";
 
 runCommand(async (args) => {
     const [categoryName, ...nameParts] = args;
-    const dish = await Container.get(CreateDish).execute(
-        nameParts.join(" "),
-        new Category(categoryName),
-    );
+    const dish = await Container.get(CreateDish).execute({
+        name: nameParts.join(" "),
+        category: new Category(categoryName),
+    });
     console.log(`Dish #${dish.getId()} "${dish.getName()}" added`);
 });

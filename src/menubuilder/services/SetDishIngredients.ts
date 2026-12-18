@@ -14,6 +14,6 @@ export class SetDishIngredients
     {
         const dish = await this.getDish.execute(dishId);
         await this.dishRepository.setIngredients(dish.getId(), ingredients);
-        return new Dish(dish.getId(), dish.getName(), dish.getCategory(), ingredients);
+        return new Dish(dish.getId(), dish.getName(), dish.getCategory(), ingredients, dish.getRecipe());
     }
 }

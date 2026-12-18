@@ -11,4 +11,7 @@ export class Dishes
 
     @Column("varchar", {length: 25})
     public category: string;
+
+    @Column("text")
+    public recipe: string;
 }

@@ -1,7 +1,7 @@
 import {EntityManager, getConnection} from "typeorm";
 import {Dish} from "../entities/Dish";
 import {Ingredient} from "../entities/Ingredient";
-import {IDishRepository} from "../interfaces/IDishRepository";
+import {IDishData, IDishRepository} from "../interfaces/IDishRepository";
 import {Dishes} from "./entities/Dishes";
 import {DishIngredients} from "./entities/DishIngredients";
 
@@ -30,12 +30,16 @@ export class PgDishRepository implements IDishRepository
         return dish ? (await this.hydrate([dish]))[0] : null;
     }
 
-    public async add(name: string, category: string, ingredients: Ingredient[]): Promise<Dish> {
+    public async add(data: IDishData): Promise<Dish> {
         return getConnection().transaction(async (manager) => {
-            const result = await manager.getRepository(Dishes).insert({name, category});
+            const result = await manager.getRepository(Dishes).insert({
+                name: data.name,
+                category: data.category,
+                recipe: data.recipe,
+            });
             const id = result.identifiers[0].id;
-            await this.insertIngredients(manager, id, ingredients);
-            return new Dish(id, name, category, ingredients);
+            await this.insertIngredients(manager, id, data.ingredients);
+            return new Dish(id, data.name, data.category, data.ingredients, data.recipe);
         });
     }
 
@@ -93,6 +97,7 @@ export class PgDishRepository implements IDishRepository
                     parseFloat(ingredient.quantity),
                     ingredient.unit,
                 )),
+            row.recipe,
         ));
     }
 }
