@@ -12,4 +12,8 @@ describe("Category", () => {
 
         expect(category.getName()).toBe("carne");
     });
+
+    it("requires a category", () => {
+        expect(() => new Category(undefined)).toThrow("category is required");
+    });
 });
