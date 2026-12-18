@@ -20,6 +20,20 @@ services:
       db:
         condition: service_healthy
 
+  front:
+    build: ./frontend
+    image: menubuilder-front
+    user: node
+    ports:
+      - "${FRONT_HOST_PORT:-5180}:5173"
+    environment:
+      API_URL: http://app:3000
+    volumes:
+      - ./frontend:/front
+      - /front/node_modules
+    depends_on:
+      - app
+
   db:
     image: postgres:16
     environment:

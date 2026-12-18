@@ -1,7 +1,7 @@
 COMPOSE := docker-compose
 RUN := $(COMPOSE) run --rm app
 
-.PHONY: build-img up down logs watch test lint shell migrate cli
+.PHONY: build-img up down logs watch test lint shell migrate cli test-front build-front
 
 build-img:
 	$(COMPOSE) build
@@ -9,6 +9,7 @@ build-img:
 up:
 	$(COMPOSE) up -d
 	@echo "API listening on http://localhost:3000"
+	@echo "Frontend (dev server) on http://localhost:5180"
 
 down:
 	$(COMPOSE) down
@@ -21,6 +22,12 @@ watch:
 
 test:
 	$(COMPOSE) run --rm --no-deps app npm test
+
+test-front:
+	$(COMPOSE) run --rm --no-deps front npm test
+
+build-front:
+	$(COMPOSE) run --rm --no-deps front npm run build
 
 lint:
 	$(COMPOSE) run --rm --no-deps app npm run lint
