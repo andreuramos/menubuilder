@@ -15,7 +15,9 @@ async function main() {
     app.get("/", (req, res) => {
         res.send("Ratamahatta"); // TODO: serve the front here
     });
-    app.use(routes());
+    const api = routes();
+    app.use("/api", api);
+    app.use(api); // unprefixed paths kept for backwards compatibility
     app.use(errorHandler);
 
     app.listen(port, () => {
