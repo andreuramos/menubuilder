@@ -210,3 +210,57 @@ button.danger {
   margin-top: auto;
   align-self: flex-start;
 }
+
+a {
+  color: var(--accent);
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 1rem;
+}
+
+.checklist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.checklist li:last-child {
+  border-bottom: none;
+}
+
+.checklist label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+
+.checklist input {
+  accent-color: var(--accent);
+  width: 1.05rem;
+  height: 1.05rem;
+  align-self: center;
+}
+
+.item-name {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.item-quantity {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.checklist li.done .item-name,
+.checklist li.done .item-quantity {
+  text-decoration: line-through;
+  color: var(--muted);
+}

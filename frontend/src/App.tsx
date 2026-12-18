@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {GroceriesView} from "./views/GroceriesView";
 import {MenuView} from "./views/MenuView";
 
 const TABS = [
@@ -37,7 +38,7 @@ export function App() {
       </header>
       <main>
         {tab === "menu" && <MenuView />}
-        {tab === "groceries" && <p>Groceries</p>}
+        {tab === "groceries" && <GroceriesView />}
         {tab === "dishes" && <p>Dishes</p>}
       </main>
     </div>
