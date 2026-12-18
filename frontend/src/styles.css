@@ -250,8 +250,17 @@ a {
 }
 
 .item-name {
+  display: inline-block;
   font-weight: 500;
-  text-transform: capitalize;
+}
+
+.item-name::first-letter {
+  text-transform: uppercase;
+}
+
+.checklist li > .muted {
+  margin-left: auto;
+  text-align: right;
 }
 
 .item-quantity {
@@ -405,7 +414,7 @@ textarea {
 }
 
 .dish-details {
-  padding: 0 1rem 1rem;
+  padding: 0.5rem 1rem 1rem;
   border-top: 1px solid var(--border);
 }
 
