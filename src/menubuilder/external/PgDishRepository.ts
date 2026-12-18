@@ -1,29 +1,20 @@
-import {getConnection} from "typeorm";
+import {EntityManager, getConnection} from "typeorm";
 import {Dish} from "../entities/Dish";
+import {Ingredient} from "../entities/Ingredient";
 import {IDishRepository} from "../interfaces/IDishRepository";
 import {Dishes} from "./entities/Dishes";
+import {DishIngredients} from "./entities/DishIngredients";
 
 export class PgDishRepository implements IDishRepository
 {
-    private static ormToEntity(dish: Dishes): Dish {
-        return new Dish(
-            dish.id,
-            dish.name,
-            dish.category,
-        );
-    }
-
     public async getById(id: number): Promise<Dish>
     {
         const dish = await getConnection().getRepository(Dishes)
             .createQueryBuilder("dish")
             .where("dish.id = :id", {id})
             .getOne();
-        if (!dish) {
-            return null;
-        }
 
-        return PgDishRepository.ormToEntity(dish);
+        return dish ? (await this.hydrate([dish]))[0] : null;
     }
 
     public async getRandomByCategory(category: string, excludeIds: number[] = []): Promise<Dish> {
@@ -36,26 +27,72 @@ export class PgDishRepository implements IDishRepository
         }
         const dish = await query.orderBy("RANDOM()").getOne();
 
-        if (!dish) {
-            return null;
-        }
-
-        return PgDishRepository.ormToEntity(dish);
+        return dish ? (await this.hydrate([dish]))[0] : null;
     }
 
-    public async add(dishData: object): Promise<void> {
-        await getConnection().getRepository(Dishes)
-            .insert(dishData);
+    public async add(name: string, category: string, ingredients: Ingredient[]): Promise<Dish> {
+        return getConnection().transaction(async (manager) => {
+            const result = await manager.getRepository(Dishes).insert({name, category});
+            const id = result.identifiers[0].id;
+            await this.insertIngredients(manager, id, ingredients);
+            return new Dish(id, name, category, ingredients);
+        });
+    }
+
+    public async setIngredients(dishId: number, ingredients: Ingredient[]): Promise<void> {
+        await getConnection().transaction(async (manager) => {
+            await manager.getRepository(DishIngredients).delete({dishid: dishId});
+            await this.insertIngredients(manager, dishId, ingredients);
+        });
     }
 
     public async getAll(): Promise<Dish[]> {
         const dishes = await getConnection()
             .getRepository(Dishes)
             .createQueryBuilder("dish")
+            .orderBy("dish.id")
             .getMany();
 
-        return dishes.map( (dish) => {
-            return PgDishRepository.ormToEntity(dish);
-        });
+        return this.hydrate(dishes);
+    }
+
+    private async insertIngredients(manager: EntityManager, dishId: number, ingredients: Ingredient[]) {
+        if (ingredients.length === 0) {
+            return;
+        }
+        await manager.getRepository(DishIngredients).insert(ingredients.map((ingredient) => ({
+            dishid: dishId,
+            name: ingredient.getName(),
+            quantity: String(ingredient.getQuantity()),
+            unit: ingredient.getUnit(),
+        })));
+    }
+
+    /**
+     * Loads the ingredients of every given dish in a single query.
+     */
+    private async hydrate(rows: Dishes[]): Promise<Dish[]> {
+        if (rows.length === 0) {
+            return [];
+        }
+        const ingredientRows = await getConnection()
+            .getRepository(DishIngredients)
+            .createQueryBuilder("ingredient")
+            .where("ingredient.dishid IN (:...ids)", {ids: rows.map((row) => row.id)})
+            .orderBy("ingredient.id")
+            .getMany();
+
+        return rows.map((row) => new Dish(
+            row.id,
+            row.name,
+            row.category,
+            ingredientRows
+                .filter((ingredient) => ingredient.dishid === row.id)
+                .map((ingredient) => new Ingredient(
+                    ingredient.name,
+                    parseFloat(ingredient.quantity),
+                    ingredient.unit,
+                )),
+        ));
     }
 }

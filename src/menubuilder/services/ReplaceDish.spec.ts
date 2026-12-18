@@ -1,7 +1,7 @@
 import {Dish} from "../entities/Dish";
 import {Menu} from "../entities/Menu";
-import {IDishRepository} from "../interfaces/IDishRepository";
 import {IMenuRepository} from "../interfaces/IMenuRepository";
+import {InMemoryDishRepository} from "../testing/InMemoryDishRepository";
 import {GetMenu} from "./GetMenu";
 import {ReplaceDish} from "./ReplaceDish";
 import {WeekCalculator} from "./WeekCalculator";
@@ -16,15 +16,7 @@ function setup(menu: Menu, dishes: Dish[]) {
         async save(m: Menu) { calls.push("save"); },
         async getByWeek() { return menu; },
     };
-    const dishRepository: IDishRepository = {
-        async getRandomByCategory(category: string, excludeIds: number[] = []) {
-            return dishes.find((d) => d.getCategory() === category && excludeIds.indexOf(d.getId()) === -1)
-                || null;
-        },
-        async add() { return; },
-        async getById() { return null; },
-        async getAll() { return dishes; },
-    };
+    const dishRepository = new InMemoryDishRepository(dishes);
     const getMenu = new GetMenu(new WeekCalculator(), menuRepository);
     return {service: new ReplaceDish(getMenu, dishRepository, menuRepository), calls};
 }

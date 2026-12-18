@@ -1,28 +1,12 @@
 import {Dish} from "../entities/Dish";
-import {IDishRepository} from "../interfaces/IDishRepository";
+import {InMemoryDishRepository} from "../testing/InMemoryDishRepository";
 import {GetDishes} from "./GetDishes";
 
 describe("Get Dishes", () => {
-    it("Returns a list of dishes", async () => {
-        const dishRepo: IDishRepository = {
-            add(data: object): Promise<void> {
-                return Promise.resolve(undefined);
-            }, getAll(): Promise<Dish[]> {
-                return Promise.resolve([
-                    new Dish(1, "name", "cat"),
-                ]);
-            }, getById(id: number): Promise<Dish> {
-                return Promise.resolve(undefined);
-            }, getRandomByCategory(category: string): Promise<Dish> {
-                return Promise.resolve(undefined);
-            },
-        };
+    it("returns every dish", async () => {
+        const dish = new Dish(1, "name", "carne");
+        const service = new GetDishes(new InMemoryDishRepository([dish]));
 
-        const service = new GetDishes(dishRepo);
-
-        const response = await service.execute();
-
-        expect(response).toBeInstanceOf(Array);
-        expect(response[0]).toBeInstanceOf(Dish);
+        expect(await service.execute()).toEqual([dish]);
     });
 });

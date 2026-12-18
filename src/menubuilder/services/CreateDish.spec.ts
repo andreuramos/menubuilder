@@ -1,32 +1,23 @@
 import {Category} from "../entities/Category";
-import {Dish} from "../entities/Dish";
-import {IDishRepository} from "../interfaces/IDishRepository";
+import {Ingredient} from "../entities/Ingredient";
+import {InMemoryDishRepository} from "../testing/InMemoryDishRepository";
 import {CreateDish} from "./CreateDish";
 
 describe("Create Dish", () => {
-    it("stores the dish name and category", async () => {
-        const added = [];
-        const dishRepository: IDishRepository = {
-            async add(data: object): Promise<void> { added.push(data); },
-            async getAll(): Promise<Dish[]> { return []; },
-            async getById(id: number): Promise<Dish> { return null; },
-            async getRandomByCategory(category: string): Promise<Dish> { return null; },
-        };
+    it("stores the dish name, category and ingredients", async () => {
+        const repository = new InMemoryDishRepository();
+        const rice = new Ingredient("arroz", 300, "g");
 
-        await new CreateDish(dishRepository).execute("Lentejas", new Category("legumbre"));
+        const dish = await new CreateDish(repository).execute(" Paella ", new Category("especial"), [rice]);
 
-        expect(added).toEqual([{name: "Lentejas", category: "legumbre"}]);
+        expect(dish.getName()).toBe("Paella");
+        expect(dish.getCategory()).toBe("especial");
+        expect(dish.getIngredients()).toEqual([rice]);
+        expect(repository.dishes).toEqual([dish]);
     });
 
     it("rejects empty names", async () => {
-        const dishRepository: IDishRepository = {
-            async add(data: object): Promise<void> { return; },
-            async getAll(): Promise<Dish[]> { return []; },
-            async getById(id: number): Promise<Dish> { return null; },
-            async getRandomByCategory(category: string): Promise<Dish> { return null; },
-        };
-
-        await expect(new CreateDish(dishRepository).execute("  ", new Category("carne")))
+        await expect(new CreateDish(new InMemoryDishRepository()).execute("  ", new Category("carne")))
             .rejects.toThrow("dish name is required");
     });
 });
