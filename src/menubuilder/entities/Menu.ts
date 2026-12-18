@@ -1,33 +1,41 @@
 import {Dish} from "./Dish";
 
+export const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+
+/**
+ * Category served each weekday, so the week is balanced.
+ */
+export const SLOT_CATEGORIES: {[slot: string]: string} = {
+    monday: "pescado",
+    tuesday: "carne",
+    wednesday: "legumbre",
+    thursday: "pasta",
+    friday: "verdura",
+};
+
 export class Menu
 {
-    private mondayDish: Dish;
-    private tuesdayDish: Dish;
-    private wednesdayDish: Dish;
-    private thursdayDish: Dish;
-    private fridayDish: Dish;
+    public static isValidSlot(slot: string): boolean {
+        return WEEKDAYS.indexOf(slot) !== -1;
+    }
+
+    private slots: {[slot: string]: Dish} = {};
     private weekNumber: number;
     private year: number;
 
     public addDish(dish: Dish, weekday: string) {
-        switch (weekday) {
-            case "monday": this.mondayDish = dish; break;
-            case "tuesday": this.tuesdayDish = dish; break;
-            case "wednesday": this.wednesdayDish = dish; break;
-            case "thursday": this.thursdayDish = dish; break;
-            case "friday": this.fridayDish = dish; break;
+        if (!Menu.isValidSlot(weekday)) {
+            throw new Error(weekday + " is not a valid slot");
         }
+        this.slots[weekday] = dish;
     }
 
-    public dishes() {
-        return {
-            monday: this.mondayDish,
-            tuesday: this.tuesdayDish,
-            wednesday: this.wednesdayDish,
-            thursday: this.thursdayDish,
-            friday: this.fridayDish,
-        };
+    public dishes(): {[slot: string]: Dish} {
+        const dishes = {};
+        for (const weekday of WEEKDAYS) {
+            dishes[weekday] = this.slots[weekday] || null;
+        }
+        return dishes;
     }
 
     public setWeekNumber(week: number) {
@@ -44,5 +52,13 @@ export class Menu
 
     public getYear() {
         return this.year;
+    }
+
+    public toJSON() {
+        return {
+            year: this.year,
+            weekNumber: this.weekNumber,
+            dishes: this.dishes(),
+        };
     }
 }

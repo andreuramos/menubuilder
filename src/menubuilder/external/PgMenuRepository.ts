@@ -95,7 +95,7 @@ export class PgMenuRepository implements IMenuRepository
         for (const slot of Object.keys(dishes)) {
             const dishMenu = {
                 menuid: menuId,
-                dishid: dishes[slot].id,
+                dishid: dishes[slot].getId(),
                 menuslot: slot,
             };
             await getConnection().getRepository(DishesMenus)

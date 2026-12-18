@@ -19,7 +19,7 @@ export class ReplaceDish
     {
         const menu = await this.getMenu.execute();
         const oldDish = menu.dishes()[slot];
-        const category = oldDish.category;
+        const category = oldDish.getCategory();
         const dish = await this.dishRepository.getRandomByCategory(category);
         menu.addDish(dish, slot);
         this.menuRepository.delete(menu);
