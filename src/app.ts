@@ -1,40 +1,31 @@
 import bodyParser from "body-parser";
 import express from "express";
-import {DishController} from "./controllers/dishController";
-import { MenuController } from "./controllers/menuController";
-import {ReplaceDishController} from "./controllers/replaceDishController";
+import {errorHandler} from "./controllers/errorHandler";
 import {initializeDB} from "./database/db";
-import {Container} from "./menubuilder/application/Container";
-const app = express();
-const port = 3000;
+import {routes} from "./routes";
 
-Container.build();
+const port = parseInt(process.env.PORT || "3000", 10);
 
-app.use(bodyParser.urlencoded({ extended: true}));
+async function main() {
+    await initializeDB();
 
-app.get("/", (req, res) => {
-    res.send("Ratamahatta"); // TODO: serve the front here
-});
-app.post("/menu", (req: express.Request, res: express.Response) => {
-    MenuController.getInstance().build(req, res);
-});
-app.put("/menu/replace/:slot", (req: express.Request, res: express.Response) => {
-    ReplaceDishController.getInstance().execute(req, res);
-});
-app.get("/menu", (req: express.Request, res: express.Response) => {
-    MenuController.getInstance().get(req, res);
-});
+    const app = express();
+    app.use(bodyParser.json());
+    app.use(bodyParser.urlencoded({extended: true}));
+    app.get("/", (req, res) => {
+        res.send("Ratamahatta"); // TODO: serve the front here
+    });
+    app.use(routes());
+    app.use(errorHandler);
 
-app.post("/dish", (req: express.Request, res: express.Response) => {
-    DishController.getInstance().add(req, res);
-});
+    app.listen(port, () => {
+        // tslint:disable-next-line:no-console
+        console.log(`server is listening on ${port}`);
+    });
+}
 
-app.get("/dish", (req: express.Request, res: express.Response) => {
-    DishController.getInstance().get(req, res);
-});
-
-app.listen(port, () => {
-    initializeDB();
+main().catch((err) => {
     // tslint:disable-next-line:no-console
-    return console.log(`server is listening on ${port}`);
+    console.error(err);
+    process.exit(1);
 });

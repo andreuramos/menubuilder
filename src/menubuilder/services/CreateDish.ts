@@ -1,4 +1,5 @@
 import {Category} from "../entities/Category";
+import {ValidationError} from "../errors";
 import {IDishRepository} from "../interfaces/IDishRepository";
 
 export class CreateDish {
@@ -11,8 +12,11 @@ export class CreateDish {
 
     public async execute(name: string, category: Category): Promise<void>
     {
+        if (typeof name !== "string" || name.trim() === "") {
+            throw new ValidationError("dish name is required");
+        }
         await this.dishRepository.add({
-            name,
+            name: name.trim(),
             category: category.getName(),
         });
     }

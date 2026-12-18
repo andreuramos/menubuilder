@@ -1,3 +1,4 @@
+import {ValidationError} from "../errors";
 import {Dish} from "./Dish";
 
 export const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday"];
@@ -25,7 +26,7 @@ export class Menu
 
     public addDish(dish: Dish, weekday: string) {
         if (!Menu.isValidSlot(weekday)) {
-            throw new Error(weekday + " is not a valid slot");
+            throw new ValidationError(weekday + " is not a valid slot");
         }
         this.slots[weekday] = dish;
     }

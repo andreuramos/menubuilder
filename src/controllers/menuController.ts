@@ -1,38 +1,29 @@
 import express from "express";
-import {Container} from "../menubuilder/application/Container";
-import {PgMenuRepository} from "../menubuilder/external/PgMenuRepository";
+import {NotFoundError} from "../menubuilder/errors";
 import {BuildMenu} from "../menubuilder/services/BuildMenu";
 import {GetMenu} from "../menubuilder/services/GetMenu";
+import {ReplaceDish} from "../menubuilder/services/ReplaceDish";
 
 export class MenuController {
+    constructor(
+        private buildMenu: BuildMenu,
+        private getMenu: GetMenu,
+        private replaceDish: ReplaceDish,
+    ) {}
 
-    public static getInstance() {
-        if (this.instance) {
-            return this.instance;
-        }
-        this.instance = new MenuController();
-        return this.instance;
+    public async build(req: express.Request, res: express.Response): Promise<void> {
+        res.status(201).json(await this.buildMenu.execute());
     }
 
-    private static instance;
-
-    private buildMenu;
-    private getMenu;
-
-    constructor() {
-        this.buildMenu = Container.get(BuildMenu);
-        this.getMenu = Container.get(GetMenu);
-    }
-
-    public async build(req: express.Request, res: express.Response) {
-        await this.buildMenu.execute().then(async (menu) => {
-            res.setHeader("Content-Type", "application/json");
-            res.status(200).send(JSON.stringify(menu));
-        });
-    }
-
-    public async get(req: express.Request, res: express.Response) {
+    public async get(req: express.Request, res: express.Response): Promise<void> {
         const menu = await this.getMenu.execute();
-        res.status(200).send(JSON.stringify(menu));
+        if (!menu) {
+            throw new NotFoundError("there is no menu for the current week");
+        }
+        res.json(menu);
+    }
+
+    public async replace(req: express.Request, res: express.Response): Promise<void> {
+        res.json(await this.replaceDish.execute(req.params.slot));
     }
 }
