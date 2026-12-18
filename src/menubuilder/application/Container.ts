@@ -4,6 +4,7 @@ import {BuildMenu} from "../services/BuildMenu";
 import {CreateDish} from "../services/CreateDish";
 import {GetDish} from "../services/GetDish";
 import {GetDishes} from "../services/GetDishes";
+import {GetGroceryList} from "../services/GetGroceryList";
 import {GetMenu} from "../services/GetMenu";
 import {MenuFactory} from "../services/MenuFactory";
 import {ReplaceDish} from "../services/ReplaceDish";
@@ -30,6 +31,7 @@ export class Container
         container.register(PgDishRepository, dishRepository);
         container.register(PgMenuRepository, menuRepository);
         container.register(GetMenu, getMenu);
+        container.register(GetGroceryList, new GetGroceryList(getMenu));
         container.register(CreateDish, new CreateDish(dishRepository));
         container.register(GetDishes, new GetDishes(dishRepository));
         const getDish = new GetDish(dishRepository);

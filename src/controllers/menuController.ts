@@ -1,6 +1,7 @@
 import express from "express";
 import {NotFoundError} from "../menubuilder/errors";
 import {BuildMenu} from "../menubuilder/services/BuildMenu";
+import {GetGroceryList} from "../menubuilder/services/GetGroceryList";
 import {GetMenu} from "../menubuilder/services/GetMenu";
 import {ReplaceDish} from "../menubuilder/services/ReplaceDish";
 
@@ -9,6 +10,7 @@ export class MenuController {
         private buildMenu: BuildMenu,
         private getMenu: GetMenu,
         private replaceDish: ReplaceDish,
+        private getGroceryList: GetGroceryList,
     ) {}
 
     public async build(req: express.Request, res: express.Response): Promise<void> {
@@ -25,5 +27,9 @@ export class MenuController {
 
     public async replace(req: express.Request, res: express.Response): Promise<void> {
         res.json(await this.replaceDish.execute(req.params.slot));
+    }
+
+    public async groceries(req: express.Request, res: express.Response): Promise<void> {
+        res.json(await this.getGroceryList.execute());
     }
 }

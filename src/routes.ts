@@ -7,6 +7,7 @@ import {BuildMenu} from "./menubuilder/services/BuildMenu";
 import {CreateDish} from "./menubuilder/services/CreateDish";
 import {GetDish} from "./menubuilder/services/GetDish";
 import {GetDishes} from "./menubuilder/services/GetDishes";
+import {GetGroceryList} from "./menubuilder/services/GetGroceryList";
 import {GetMenu} from "./menubuilder/services/GetMenu";
 import {ReplaceDish} from "./menubuilder/services/ReplaceDish";
 import {SetDishIngredients} from "./menubuilder/services/SetDishIngredients";
@@ -18,6 +19,7 @@ export function routes(): express.Router {
         Container.get(BuildMenu),
         Container.get(GetMenu),
         Container.get(ReplaceDish),
+        Container.get(GetGroceryList),
     );
     const dishes = new DishController(
         Container.get(CreateDish),
@@ -28,6 +30,7 @@ export function routes(): express.Router {
 
     router.get("/menu", asyncHandler((req, res) => menus.get(req, res)));
     router.post("/menu", asyncHandler((req, res) => menus.build(req, res)));
+    router.get("/menu/groceries", asyncHandler((req, res) => menus.groceries(req, res)));
     router.put("/menu/replace/:slot", asyncHandler((req, res) => menus.replace(req, res)));
 
     router.get("/dish", asyncHandler((req, res) => dishes.list(req, res)));
