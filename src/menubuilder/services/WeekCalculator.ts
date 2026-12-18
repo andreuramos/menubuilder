@@ -6,16 +6,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 export class WeekCalculator
 {
-    public execute(date?: Date): number
-    {
-        return WeekCalculator.isoThursday(date || new Date()).week;
-    }
-
-    public year(date?: Date): number
-    {
-        return WeekCalculator.isoThursday(date || new Date()).year;
-    }
-
     private static isoThursday(date: Date): {year: number, week: number}
     {
         // work in UTC from the local calendar day so DST/timezones don't matter
@@ -27,5 +17,15 @@ export class WeekCalculator
         const week = Math.ceil(((day.getTime() - yearStart) / DAY_MS + 1) / 7);
 
         return {year, week};
+    }
+
+    public execute(date?: Date): number
+    {
+        return WeekCalculator.isoThursday(date || new Date()).week;
+    }
+
+    public year(date?: Date): number
+    {
+        return WeekCalculator.isoThursday(date || new Date()).year;
     }
 }

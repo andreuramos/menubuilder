@@ -1,6 +1,6 @@
 import {Menu} from "./Menu";
 
-export interface GroceryItem {
+export interface IGroceryItem {
     name: string;
     quantity: number;
     unit: string;
@@ -15,7 +15,7 @@ export class GroceryList
 {
     public static fromMenu(menu: Menu): GroceryList
     {
-        const items = new Map<string, GroceryItem>();
+        const items = new Map<string, IGroceryItem>();
         const dishes = menu.dishes();
         for (const slot of Object.keys(dishes)) {
             const dish = dishes[slot];
@@ -47,10 +47,10 @@ export class GroceryList
     constructor(
         private readonly year: number,
         private readonly weekNumber: number,
-        private readonly items: GroceryItem[],
+        private readonly items: IGroceryItem[],
     ) {}
 
-    public getItems(): GroceryItem[] {
+    public getItems(): IGroceryItem[] {
         return this.items;
     }
 

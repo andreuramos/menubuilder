@@ -1,7 +1,7 @@
 import {ConnectionOptions} from "typeorm";
 import {Dishes} from "../menubuilder/external/entities/Dishes";
-import {DishIngredients} from "../menubuilder/external/entities/DishIngredients";
 import {DishesMenus} from "../menubuilder/external/entities/DishesMenus";
+import {DishIngredients} from "../menubuilder/external/entities/DishIngredients";
 import {Menus} from "../menubuilder/external/entities/Menus";
 
 export function databaseConfig(): ConnectionOptions {
