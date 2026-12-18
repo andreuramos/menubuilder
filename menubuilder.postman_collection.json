@@ -110,7 +110,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"name\": \"Tortilla de patatas\",\n    \"category\": \"especial\",\n    \"ingredients\": [\n        {\n            \"name\": \"huevo\",\n            \"quantity\": 6\n        },\n        {\n            \"name\": \"patata\",\n            \"quantity\": 500,\n            \"unit\": \"g\"\n        },\n        {\n            \"name\": \"aceite\",\n            \"quantity\": 0.2,\n            \"unit\": \"l\"\n        }\n    ]\n}",
+					"raw": "{\n    \"name\": \"Tortilla de patatas\",\n    \"category\": \"especial\",\n    \"ingredients\": [\n        {\n            \"name\": \"huevo\",\n            \"quantity\": 6\n        },\n        {\n            \"name\": \"patata\",\n            \"quantity\": 500,\n            \"unit\": \"g\"\n        },\n        {\n            \"name\": \"aceite\",\n            \"quantity\": 0.2,\n            \"unit\": \"l\"\n        }\n    ],\n    \"recipe\": \"Pelar y freír las patatas.\\nBatir los huevos, mezclar y cuajar por los dos lados.\"\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -125,6 +125,33 @@
 					"path": [
 						"dish"
 					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Dish",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/dish/1",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"dish",
+						"1"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Tortilla de patatas con cebolla\",\n    \"category\": \"especial\",\n    \"ingredients\": [\n        {\n            \"name\": \"huevo\",\n            \"quantity\": 6\n        },\n        {\n            \"name\": \"patata\",\n            \"quantity\": 500,\n            \"unit\": \"g\"\n        },\n        {\n            \"name\": \"aceite\",\n            \"quantity\": 0.2,\n            \"unit\": \"l\"\n        },\n        {\n            \"name\": \"cebolla\",\n            \"quantity\": 1\n        }\n    ],\n    \"recipe\": \"Pelar y freír las patatas.\\nBatir los huevos, mezclar y cuajar por los dos lados.\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
 				}
 			},
 			"response": []
@@ -153,6 +180,23 @@
 							"language": "json"
 						}
 					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "List Categories",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/categories",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"categories"
+					]
 				}
 			},
 			"response": []
